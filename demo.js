@@ -43,7 +43,7 @@ function seek(time) {
   status('Paused at the selected time. Press Play all to continue.');
 }
 function ready() {
-  if (!loading || !videos.every(v => v.readyState >= 3)) return;
+  if (!loading || !videos.every(v => v.readyState >= HTMLMediaElement.HAVE_METADATA)) return;
   loading = false; $('#play').disabled = false; $('#restart').disabled = false; $('#seek').disabled = false;
   $('#demo-stills').querySelectorAll('button').forEach(button => { button.disabled = false; });
   update(); status('Ready. Press Play all to compare the complete videos.');
@@ -67,12 +67,13 @@ function loadCase(id) {
     const heading = document.createElement('div'); heading.className = 'video-label'; heading.textContent = labels[method];
     const sub = document.createElement('span'); sub.textContent = method === 'target' ? 'Krea Realtime 14B' : method === 'ours' ? 'Collaborative Forcing' : item.backend_label;
     heading.append(sub);
-    const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
-    video.src = file.path; video.poster = file.poster; video.playbackRate = Number($('#rate').value);
+    const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'metadata';
+    video.src = file.playback || file.path; video.poster = file.poster; video.playbackRate = Number($('#rate').value);
     video.setAttribute('aria-label', `${labels[method]} · ${item.scene}`);
     card.append(heading, video); $('#video-grid').append(card); videos.push(video);
-    video.addEventListener('canplay', ready, { signal: listeners.signal });
-    video.addEventListener('error', () => { loading = true; pause('A source video could not load. Check that the complete demo folder was extracted, then select the scene again.'); $('#play').disabled = true; }, { signal: listeners.signal });
+    video.addEventListener('loadedmetadata', ready, { signal: listeners.signal });
+    video.addEventListener('error', () => { loading = true; pause('A playback file could not load. Select the scene again to retry.');
+      for (const control of document.querySelectorAll('#play, #restart, #seek, #demo-stills button')) control.disabled = true; }, { signal: listeners.signal });
     video.addEventListener('waiting', () => { if (playing) status('Buffering video data…'); }, { signal: listeners.signal });
     video.addEventListener('playing', () => { if (playing) status('Playing the methods together.'); }, { signal: listeners.signal });
     video.addEventListener('ended', () => pause('End of clip. Restart to watch again.'), { signal: listeners.signal });
