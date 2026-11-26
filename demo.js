@@ -66,7 +66,7 @@ host.innerHTML = `
 `;
 
 let cases = [], active, videos = [], listeners, generation = 0, playRequest = 0;
-let playing = false, raf = 0, loading = false;
+let playing = false, raf = 0, loading = false, pendingSeek = null;
 const sceneButtons = new Map();
 const format = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const limit = () => Math.min(active?.duration_seconds ?? Infinity, ...videos.map(video => Number.isFinite(video.duration) ? video.duration : Infinity));
@@ -116,7 +116,7 @@ function tick() {
 }
 
 async function play() {
-  if (!videos.length || loading) return;
+  if (!videos.length || loading || pendingSeek !== null) return;
   const currentGeneration = generation;
   const request = ++playRequest;
   const currentVideos = [...videos];
@@ -142,12 +142,27 @@ async function play() {
   tick();
 }
 
+function finishSeek() {
+  if (pendingSeek === null || videos.some(video =>
+    video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+      || Math.abs(video.currentTime - pendingSeek) > 0.06)) return;
+  status('Paused at ' + pendingSeek.toFixed(2) + ' s.');
+  pendingSeek = null;
+  $('#play').disabled = false;
+}
+
 function seek(time) {
   pause();
   const destination = Math.max(0, Math.min(time, limit()));
-  for (const video of videos) video.currentTime = destination;
+  pendingSeek = destination;
+  $('#play').disabled = true;
+  status('Buffering all methods at ' + destination.toFixed(2) + ' s…');
+  for (const video of videos) {
+    video.preload = 'auto';
+    video.currentTime = destination;
+  }
   update();
-  status(`Paused at ${destination.toFixed(2)} s.`);
+  finishSeek();
 }
 
 function setAvailable(available) {
@@ -204,6 +219,7 @@ function loadCase(id) {
   active = item;
   videos = [];
   loading = true;
+  pendingSeek = null;
   $('#clip-title').textContent = item.scene;
   $('#clip-meta').textContent = `${item.backend_label} · ${item.nominal_seconds} s · ${item.fps} fps`;
   $('#clip-prompt').textContent = `“${item.prompt}”`;
@@ -234,8 +250,11 @@ function loadCase(id) {
     video.setAttribute('aria-label', `${label} · ${item.scene}`);
     const signal = listeners.signal;
     video.addEventListener('loadedmetadata', ready, { signal });
+    video.addEventListener('seeked', finishSeek, { signal });
+    video.addEventListener('loadeddata', finishSeek, { signal });
     video.addEventListener('error', () => {
       loading = true;
+      pendingSeek = null;
       pause('A playback file could not load. Select the scene again to retry.');
       setAvailable(false);
     }, { signal });
