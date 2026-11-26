@@ -1,75 +1,94 @@
-const content = {
-  rankpulse: ["Use the Draft’s own signal.", "RankPulse observes changes in the effective rank of Draft features and assigns future chunks to Target within a fixed budget. The current Draft chunk is retained.", "Routing uses layer-15 features at the first denoising step, without decoding candidates for an external quality scorer."],
-  statebridge: ["Keep the accepted history.", "When Target finishes a burst, StateBridge preserves valid Draft KV and incorporates the missing committed Target latents. Draft then resumes conditioned on the emitted video.", "Each backend keeps its native cache semantics. A changed or missing prefix is replayed when correctness requires it."],
-  fusestep: ["Fuse the resumed forward.", "FuseStep combines prefill of the missing history with the first resumed Draft denoising step in one block-causal forward pass.", "The fixed-prefix H800 microbenchmark saves 42.66 ms. The separately reported H200 full-video reduction includes prefix reuse and fusion together."]
+const components = {
+  rankpulse: {
+    title: 'Use the Draft’s own signal.',
+    copy: 'RankPulse reads relative drops in Draft feature eRank and uses them to assign future chunks to Target within a fixed budget. The current Draft chunk is kept.',
+    detail: 'The routing readout uses layer-15 features on the first denoising step.',
+    visual: 'Draft eRank schedules a future Target burst',
+  },
+  statebridge: {
+    title: 'Keep the accepted history.',
+    copy: 'After the Target burst, StateBridge retains valid Draft KV and incorporates the missing committed Target latents so Draft can continue from the emitted video.',
+    detail: 'Each backend keeps its native cache semantics. A changed or missing prefix is replayed when correctness requires it.',
+    visual: 'Draft reuses its valid prefix and fills the accepted Target blocks',
+  },
+  fusestep: {
+    title: 'Fuse the resumed forward.',
+    copy: 'FuseStep combines prefill of missing Target history with the first resumed Draft denoising step in a single block-causal forward.',
+    detail: 'In a fixed-prefix H800 experiment, fusion saves 42.66 ms per handoff. The reported H200 end-to-end comparison also includes prefix-cache reuse.',
+    visual: 'The first resumed Draft step includes the missing-history prefill',
+  },
 };
+
 const tabs = [...document.querySelectorAll('[role="tab"]')];
+const panel = document.querySelector('#method-panel');
 function select(tab) {
-  tabs.forEach(t => { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
-  const key = tab.dataset.component, [title, copy, detail] = content[key];
-  document.querySelector('#method-panel').setAttribute('aria-labelledby', tab.id);
-  document.querySelector('#component-label').textContent = key.toUpperCase();
-  document.querySelector('#component-title').textContent = title;
-  document.querySelector('#component-copy').textContent = copy;
-  document.querySelector('#component-detail').textContent = detail;
+  for (const item of tabs) {
+    item.setAttribute('aria-selected', String(item === tab));
+    item.tabIndex = item === tab ? 0 : -1;
+  }
+  const key = tab.dataset.component;
+  const content = components[key];
+  panel.setAttribute('aria-labelledby', tab.id);
+  panel.dataset.step = key;
+  document.querySelector('#component-title').textContent = content.title;
+  document.querySelector('#component-copy').textContent = content.copy;
+  document.querySelector('#component-detail').textContent = content.detail;
+  document.querySelector('#component-visual-label').textContent = content.visual;
 }
-tabs.forEach((tab, i) => {
+
+tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => select(tab));
   tab.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    let next;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else if (['ArrowRight', 'ArrowDown'].includes(event.key)) next = (index + 1) % tabs.length;
+    else if (['ArrowLeft', 'ArrowUp'].includes(event.key)) next = (index + tabs.length - 1) % tabs.length;
+    else return;
     event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (i + (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1) + tabs.length) % tabs.length;
-    select(tabs[next]); tabs[next].focus();
+    select(tabs[next]);
+    tabs[next].focus();
   });
 });
 
-const gallery = document.querySelector('#gallery-cases');
-try {
-  const response = await fetch('demo-data.json');
-  if (!response.ok) throw new Error('Gallery data unavailable');
-  const { cases } = await response.json();
-  for (const item of cases) {
-    const card = document.createElement('article');
-    card.className = 'gallery-case';
-    const heading = document.createElement('div');
-    const title = document.createElement('h3');
-    title.textContent = item.scene;
-    const meta = document.createElement('p');
-    meta.textContent = `${item.backend_label} · ${item.nominal_seconds} s`;
-    const link = document.createElement('a');
-    link.className = 'text-link';
-    link.href = `demo.html?case=${encodeURIComponent(item.id)}`;
-    link.textContent = 'Watch synchronized videos';
-    heading.append(title, meta, link);
-    const note = document.createElement('p');
-    note.className = 'gallery-note';
-    note.textContent = item.observation;
-    const strip = document.createElement('div');
-    strip.className = 'gallery-strip';
-    for (const still of item.stills) {
-      const pair = document.createElement('figure');
-      const time = document.createElement('figcaption');
-      time.textContent = `${still.seconds.toFixed(2)} s`;
-      pair.append(time);
-      for (const [method, label] of [['draft', 'Draft'], ['ours', 'Ours']]) {
-        const frameLink = document.createElement('a');
-        frameLink.href = still[method];
-        const photo = document.createElement('img');
-        photo.src = still[method];
-        photo.alt = `${label} · ${item.scene} · ${time.textContent}`;
-        photo.width = item.width;
-        photo.height = item.height;
-        photo.loading = 'lazy';
-        const caption = document.createElement('span');
-        caption.textContent = label;
-        frameLink.append(photo, caption);
-        pair.append(frameLink);
-      }
-      strip.append(pair);
-    }
-    card.append(heading, note, strip);
-    gallery.append(card);
+const film = document.querySelector('#hero-video');
+const filmToggle = document.querySelector('#hero-toggle');
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const supportsVisibility = 'IntersectionObserver' in window;
+let filmVisible = !supportsVisibility;
+let filmRequested = !motion.matches && !navigator.connection?.saveData;
+
+function refreshFilm() {
+  if (filmRequested && filmVisible && !document.hidden) {
+    film.play().catch(() => {});
+  } else {
+    film.pause();
   }
-} catch {
-  document.querySelector('#gallery-status').textContent = 'The comparison gallery could not load.';
+}
+
+for (const event of ['play', 'pause', 'ended']) {
+  film.addEventListener(event, () => {
+    filmToggle.dataset.playing = String(!film.paused);
+    filmToggle.setAttribute('aria-label', film.paused ? 'Play background video' : 'Pause background video');
+  });
+}
+
+filmToggle.addEventListener('click', () => {
+  filmRequested = film.paused;
+  refreshFilm();
+});
+motion.addEventListener('change', event => {
+  filmRequested = !event.matches && !navigator.connection?.saveData;
+  refreshFilm();
+});
+document.addEventListener('visibilitychange', refreshFilm);
+
+if (supportsVisibility) {
+  const observer = new IntersectionObserver(([entry]) => {
+    filmVisible = entry.isIntersecting;
+    refreshFilm();
+  }, { threshold: 0.18 });
+  observer.observe(film);
+} else {
+  refreshFilm();
 }

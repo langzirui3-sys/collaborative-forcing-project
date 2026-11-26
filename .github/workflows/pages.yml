@@ -21,6 +21,9 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Fetch and verify reviewed static assets
         env:
@@ -33,9 +36,29 @@ jobs:
           printf '%s  %s\n' "$ASSET_SHA256" project-site.tar.gz | sha256sum --check -
           mkdir site
           tar -xzf project-site.tar.gz -C site
-          test -s site/index.html
-          test -s site/demo.html
           test -s site/paper.pdf
+          test -s site/demo-data.json
+      - name: Apply the reviewed page source
+        run: |
+          install -m 0644 index.html demo.html style.css project.js demo.js site/
+          install -m 0644 assets/mark.svg assets/space-grotesk.woff2 assets/space-grotesk-OFL.txt site/assets/
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("site")
+          manifest = root / "build-manifest.json"
+          files = []
+          for path in sorted(root.rglob("*")):
+              if not path.is_file() or path == manifest:
+                  continue
+              with path.open("rb") as stream:
+                  digest = hashlib.file_digest(stream, "sha256").hexdigest()
+              files.append({"path": path.relative_to(root).as_posix(),
+                            "sha256": digest, "bytes": path.stat().st_size})
+          manifest.write_text(json.dumps({"files": files}, indent=2) + "\n")
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

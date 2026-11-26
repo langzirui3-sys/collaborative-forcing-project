@@ -1,6 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f4ef"><title>Video demo · Collaborative Forcing</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="nav"><a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt="">Collaborative Forcing</a><nav aria-label="Main navigation"><a href="index.html#method">Method</a><a href="paper.pdf">Paper ↗</a><a href="index.html">Project page ↗</a></nav></header>
-<main id="main" class="wrap demo-main"><div class="eyebrow"><span class="dot"></span> INTERACTIVE VIDEO COMPARISON</div><h1>See collaboration<br><em>in motion.</em></h1><p class="lede">Complete recorded generations. Same prompt and seed within each case. Play, pause, and scrub the methods together.</p><div class="demo-controls"><label>Draft backend<select id="backend"><option value="self-forcing">Self-Forcing 1.3B</option><option value="rolling">Rolling Forcing 1.3B</option><option value="longlive">LongLive 1.3B</option></select></label><label>Scene<select id="scene"></select></label><fieldset><legend>Compare</legend><div class="segmented"><button id="all-view" aria-pressed="true">All methods</button><button id="focus-view" aria-pressed="false">Draft ↔ Ours</button></div></fieldset></div>
-<section class="comparison" id="comparison" aria-label="Synchronized video comparison"><div class="comparison-title"><div><span class="eyebrow" id="clip-meta"></span><h2 id="clip-title"></h2></div><button class="icon-button" id="fullscreen" aria-label="Expand comparison to fullscreen">⤢</button></div><p class="prompt" id="clip-prompt"></p><div class="video-grid" id="video-grid"></div><div class="playback"><button class="play-button" id="play" disabled>Play all</button><button class="icon-button" id="restart" aria-label="Restart all videos" disabled>↺</button><input type="range" id="seek" aria-label="Shared playback position" min="0" max="1" step="0.0416667" value="0" disabled><output id="time">0:00 / 0:00</output><label class="rate-label"><span class="sr">Playback speed</span><select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><div class="demo-stills" id="demo-stills" aria-label="Jump to a comparison frame"></div><p class="play-status" id="status" role="status" aria-live="polite">Loading videos…</p></section>
-<div class="demo-notes"><div><h3>What to compare</h3><p id="observation"></p></div><div><h3>About these examples</h3><p>These are archived development clips. Native Draft generates its own first block; the same seed does not imply the same initial latent. A selected visual example does not replace the paper’s full evaluation.</p></div></div><details class="source-details"><summary>Clip details and source identity</summary><p id="source-note"></p><ul id="source-list"></ul><p>Download links point to SHA256-verified original MP4s. The player uses the same video stream in a web-optimized MP4 container. The demo uses recorded outputs and does not submit prompts to a generation service.</p></details><noscript><p>Enable JavaScript to use synchronized playback. The manuscript is available through the Paper link.</p></noscript></main><footer class="wrap footer"><a class="brand" href="index.html">Collaborative Forcing<span> / 2026</span></a><a href="paper.pdf">Read the paper ↗</a></footer><script type="module" src="demo.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Synchronize recorded video generations from Draft, Target, SDVG, and Collaborative Forcing.">
+  <meta name="theme-color" content="#0b1013">
+  <title>Video comparisons · Collaborative Forcing</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="./"><img src="assets/mark.svg" width="34" height="34" alt=""><span>Collaborative Forcing</span></a>
+      <nav aria-label="Main navigation"><a href="./#gallery">Project page</a><a href="./#method">Method</a></nav>
+      <a class="button button-quiet nav-paper" href="paper.pdf">Read the paper</a>
+    </div>
+  </header>
+  <main id="main" class="wrap demo-main">
+    <header class="demo-heading">
+      <p class="eyebrow">Recorded generations</p>
+      <h1>Video <em>comparisons.</em></h1>
+      <p class="lede">Choose a scene and scrub the recorded outputs together. The four methods share a prompt and seed within each matched case.</p>
+    </header>
+    <div class="comparison-host" data-comparison data-default-case="S1">
+      <p class="empty-state" role="status">Loading video comparisons…</p>
+      <noscript><p>Enable JavaScript to synchronize videos. <a href="paper.pdf">View the paper</a> for still comparisons.</p></noscript>
+    </div>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/mark.svg" width="28" height="28" alt="">Collaborative Forcing</a><a href="./#method">Method</a><a href="paper.pdf">Paper PDF</a></footer>
+  <script type="module" src="demo.js"></script>
+</body>
+</html>
