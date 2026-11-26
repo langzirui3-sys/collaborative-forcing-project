@@ -10,6 +10,14 @@ on:
         description: SHA256 of project-site.tar.gz
         required: true
         type: string
+      teaser_release:
+        description: Release tag containing the reviewed full project teaser
+        required: true
+        type: string
+      teaser_sha256:
+        description: SHA256 of project-teaser.tar.gz
+        required: true
+        type: string
 
 concurrency:
   group: github-pages
@@ -38,6 +46,18 @@ jobs:
           tar -xzf project-site.tar.gz -C site
           test -s site/paper.pdf
           test -s site/demo-data.json
+      - name: Fetch and verify the full project teaser
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEASER_TAG: ${{ inputs.teaser_release }}
+          TEASER_SHA256: ${{ inputs.teaser_sha256 }}
+        run: |
+          gh release download "$TEASER_TAG" --repo "$GITHUB_REPOSITORY" --pattern project-teaser.tar.gz
+          [[ "$TEASER_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$TEASER_SHA256" project-teaser.tar.gz | sha256sum --check -
+          tar -xzf project-teaser.tar.gz -C site -- media/project-teaser.mp4 assets/project-teaser.webp
+          test -s site/media/project-teaser.mp4
+          test -s site/assets/project-teaser.webp
       - name: Apply the reviewed page source
         run: |
           install -m 0644 index.html demo.html style.css project.js demo.js site/

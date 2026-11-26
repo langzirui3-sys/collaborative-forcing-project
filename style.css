@@ -135,6 +135,10 @@ em { color: var(--accent); font-style: normal; }
 .section-heading { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: end; margin-bottom: 29px; }
 .section-heading h2 { margin-top: 11px; font-size: clamp(2.6rem, 5.7vw, 5.25rem); line-height: .96; letter-spacing: -.065em; }
 .section-heading > p { justify-self: end; align-self: end; color: var(--muted); max-width: 39ch; margin-bottom: 3px; }
+.teaser-section { padding-bottom: 0; }
+.project-teaser { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.project-teaser video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #090d12; }
+.project-teaser figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 12px 17px; font-size: .89rem; color: var(--muted); }
 .empty-state { color: var(--muted); min-height: 10rem; display: grid; place-content: center; padding: 1rem; border: 1px solid var(--line); border-radius: 20px; }
 
 .comparison {
@@ -331,6 +335,7 @@ sup { font-size: .69em; margin-left: 1px; }
 .demo-heading { margin-bottom: 23px; }
 .demo-heading h1 { font-size: clamp(2.8rem, 7vw, 6rem); margin-top: 7px; line-height: .92; letter-spacing: -.075em; }
 .demo-heading .lede { margin-top: 12px; max-width: 70ch; }
+.demo-teaser-link { margin-top: 8px; }
 
 @media (max-width: 1000px) {
   .wrap { width: calc(100% - 56px); }
@@ -338,6 +343,7 @@ sup { font-size: .69em; margin-left: 1px; }
   .hero h1 { font-size: clamp(4rem, 9vw, 6.7rem); }
   .video-grid, .video-grid[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section { padding-block: 73px; }
+  .teaser-section { padding-bottom: 0; }
 }
 @media (max-width: 680px) {
   html { scroll-padding-top: 112px; }
@@ -362,6 +368,7 @@ sup { font-size: .69em; margin-left: 1px; }
   .opening-metrics strong { font-size: clamp(1.03rem, 5.3vw, 1.67rem); }
   .opening-metrics p { font-size: clamp(.7rem, 2.6vw, .84rem); margin-top: 6px; }
   .section { padding-block: 57px; }
+  .teaser-section { padding-bottom: 0; }
   .section-heading { grid-template-columns: 1fr; gap: 11px; margin-bottom: 19px; }
   .section-heading h2 { font-size: clamp(2.4rem, 10vw, 4rem); }
   .section-heading > p { justify-self: start; max-width: 54ch; }

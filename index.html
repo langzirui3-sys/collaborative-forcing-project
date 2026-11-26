@@ -8,7 +8,7 @@
   <title>Collaborative Forcing</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/self-forcing-050-ours-f240.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=20261127">
+  <link rel="stylesheet" href="style.css?v=20261127-teaser">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -16,6 +16,7 @@
     <div class="wrap nav">
       <a class="brand" href="./"><img src="assets/mark.svg" width="34" height="34" alt=""><span>Collaborative Forcing</span></a>
       <nav aria-label="Main navigation">
+        <a href="#teaser">Teaser</a>
         <a href="#gallery">Comparisons</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
@@ -38,8 +39,8 @@
           <p class="hero-subtitle">eRank-guided burst scheduling for video generation</p>
           <p class="lede">A small Draft model generates most of the video. A larger Target model takes over selected bursts, then Draft continues from the accepted history.</p>
           <div class="actions">
-            <a class="button button-primary" href="#gallery">Explore comparisons</a>
-            <a class="button button-quiet" href="paper.pdf">Paper</a>
+            <a class="button button-primary" href="#teaser">Watch the teaser</a>
+            <a class="button button-quiet" href="#gallery">Explore comparisons</a>
           </div>
         </div>
         <div class="hero-credit">
@@ -59,6 +60,24 @@
       <div><strong>3</strong><p>Draft backends evaluated</p></div>
       <div><strong>1 H200</strong><p>Per video in the main comparison</p></div>
     </div>
+
+    <section class="wrap section teaser-section" id="teaser" aria-labelledby="teaser-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Project video</p>
+          <h2 id="teaser-title">Watch the teaser.</h2>
+        </div>
+        <p>A 78-second walkthrough of RankPulse, StateBridge, and the recorded video comparisons.</p>
+      </div>
+      <figure class="project-teaser">
+        <video controls playsinline preload="none" poster="assets/project-teaser.webp"
+          width="1920" height="1080" aria-label="Collaborative Forcing project teaser">
+          <source src="media/project-teaser.mp4" type="video/mp4">
+          <a href="media/project-teaser.mp4">Open the teaser video</a>
+        </video>
+        <figcaption><span>Collaborative Forcing · 1:18 · 1080p</span><a class="text-link" href="media/project-teaser.mp4">Open MP4</a></figcaption>
+      </figure>
+    </section>
 
     <section class="wrap section" id="gallery" aria-labelledby="gallery-title">
       <div class="section-heading">
@@ -147,7 +166,7 @@
       </div>
       <div class="credits">
         <p class="author-line">Zirui Lang<sup>1</sup>, Xijun Wang<sup>2</sup>, Wenbiao Zhao<sup>3</sup>, Runzhong Qiao<sup>4</sup>, Saining Zhang<sup>5,*</sup></p>
-        <p class="affiliations"><sup>1</sup> Beijing Institute of Technology<br><sup>2</sup> University of Science and Technology of China<br><sup>3</sup> Xinjiang University<br><sup>4</sup> Tsinghua University<br><sup>5</sup> Nanyang Technological University<br><span>* Corresponding author</span></p>
+        <p class="affiliations"><sup>1</sup> Beijing Institute of Technology<br><sup>2</sup> University of Science and Technology of China<br><sup>3</sup> Xinjiang University<br><sup>4</sup> Tsinghua University<br><sup>5</sup> Nanyang Technological University<br><span>* Saining Zhang is the corresponding author.</span></p>
       </div>
     </section>
   </main>
