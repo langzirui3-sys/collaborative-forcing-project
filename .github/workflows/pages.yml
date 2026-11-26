@@ -1,0 +1,54 @@
+name: Publish Collaborative Forcing project
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag containing the reviewed static payload
+        required: true
+        type: string
+      sha256:
+        description: SHA256 of project-site.tar.gz
+        required: true
+        type: string
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Fetch and verify reviewed static assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_TAG: ${{ inputs.release }}
+          ASSET_SHA256: ${{ inputs.sha256 }}
+        run: |
+          gh release download "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" --pattern project-site.tar.gz
+          [[ "$ASSET_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$ASSET_SHA256" project-site.tar.gz | sha256sum --check -
+          mkdir site
+          tar -xzf project-site.tar.gz -C site
+          test -s site/index.html
+          test -s site/demo.html
+          test -s site/paper.pdf
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages deployment artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

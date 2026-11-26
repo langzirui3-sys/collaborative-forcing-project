@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Collaborative Forcing coordinates a small Draft model and a large Target model for autoregressive video generation. Explore the paper and synchronized video comparisons.">
+  <meta name="theme-color" content="#f6f4ef"><title>Collaborative Forcing</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt="">Collaborative Forcing</a><nav aria-label="Main navigation"><a href="#method">Method</a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="demo.html">Video demo <span aria-hidden="true">↗</span></a></nav></header>
+<main id="main">
+<section class="hero wrap">
+  <div class="eyebrow"><span class="dot"></span> AUTOREGRESSIVE VIDEO GENERATION · 2026</div>
+  <h1>Small model.<br>Large model.<br><em>Better together.</em></h1>
+  <p class="hero-title">Collaborative Forcing: eRank-Guided Burst Scheduling<br class="desktop"> for Autoregressive Video Generation</p>
+  <p class="lede">Let a small model generate most of the video. Bring in a larger model for selected bursts, then continue from the accepted history.</p>
+  <div class="actions"><a class="button dark" href="paper.pdf">Read the paper <span aria-hidden="true">↗</span></a><a class="button outline" href="demo.html">Explore the video demo <span aria-hidden="true">→</span></a></div>
+  <div class="authors">Zirui Lang<sup>1</sup> <span>·</span> Xijun Wang<sup>2</sup> <span>·</span> Wenbiao Zhao<sup>3</sup> <span>·</span> Runzhong Qiao<sup>4</sup> <span>·</span> Saining Zhang<sup>5,*</sup></div>
+  <p class="affiliations"><sup>1</sup> Beijing Institute of Technology &nbsp; <sup>2</sup> University of Science and Technology of China<br><sup>3</sup> Xinjiang University &nbsp; <sup>4</sup> Tsinghua University &nbsp; <sup>5</sup> Nanyang Technological University<br><span>* Corresponding author</span></p>
+</section>
+<section class="film wrap" aria-label="Generation example">
+  <div class="film-heading"><span class="eyebrow">A CONTINUOUS GENERATION</span><span>LongLive 1.3B + Krea Realtime 14B</span></div>
+  <video controls muted playsinline loop preload="metadata" poster="assets/hero.webp" aria-label="Our 60-second garden rabbit example"><source src="media/M6-ours.mp4" type="video/mp4"></video>
+  <div class="film-caption"><p>“A small fluffy white rabbit hops through a garden of blush-pink tulips.”</p><span>Ours · 59.875 s · 24 fps</span></div>
+</section>
+<section class="wrap intro" id="results"><div class="section-kicker">01 / THE IDEA</div><div class="intro-grid"><h2>Spend the large model’s compute<br><em>where it helps.</em></h2><div><p>Running a large model for every chunk is costly. Collaborative Forcing combines the efficiency of a smaller Draft with interventions from a larger Target, using the Draft’s internal effective rank to schedule future bursts.</p><p>The framework requires no additional training. It preserves each backend’s native cache semantics as generation switches between models.</p></div></div>
+  <div class="stats"><article><strong>1.84–2.21<span>×</span></strong><p>Reported speedup over matched pure Target</p></article><article><strong>3</strong><p>Draft backends: Self-Forcing, Rolling Forcing, LongLive</p></article><article><strong>1 H200</strong><p>Per video in the main comparison</p></article></div>
+  <p class="small">Original main-paper results at 15 and 30 seconds. A later 384-pair LongLive rerun at 15 seconds measured 1.79× speedup and a 2.79-point quality gap to Target. Video-ready latency includes generation, cache updates, decoding, and encoding. Development clips in the demo are qualitative examples.</p>
+</section>
+<section class="method-section" id="method"><div class="wrap"><div class="section-kicker">02 / HOW IT WORKS</div><div class="section-heading"><h2>One accepted history.<br><em>Three pieces working together.</em></h2><p>A signal to schedule help, a bridge between models, and a fused handoff.</p></div>
+  <div class="method-layout"><div class="method-tabs" role="tablist" aria-label="Method components"><button id="tab-rankpulse" role="tab" aria-selected="true" aria-controls="method-panel" data-component="rankpulse"><span>01</span><strong>RankPulse</strong><small>Schedule the next burst</small></button><button id="tab-statebridge" role="tab" aria-selected="false" aria-controls="method-panel" data-component="statebridge" tabindex="-1"><span>02</span><strong>StateBridge</strong><small>Continue from accepted history</small></button><button id="tab-fusestep" role="tab" aria-selected="false" aria-controls="method-panel" data-component="fusestep" tabindex="-1"><span>03</span><strong>FuseStep</strong><small>Combine the handoff forwards</small></button></div>
+  <article id="method-panel" role="tabpanel" aria-labelledby="tab-rankpulse"><div class="chunk-track" aria-hidden="true"><i>D</i><i>D</i><i>D</i><i class="target">T</i><i class="target">T</i><i>D</i><i>D</i><i>D</i></div><p class="eyebrow" id="component-label">RANKPULSE</p><h3 id="component-title">Use the Draft’s own signal.</h3><p id="component-copy">RankPulse observes changes in the effective rank of Draft features and assigns future chunks to Target within a fixed budget. The current Draft chunk is retained.</p><p class="component-detail" id="component-detail">Routing uses layer-15 features at the first denoising step, without decoding candidates for an external quality scorer.</p></article></div>
+  <figure class="overview"><img src="assets/method.webp" loading="lazy" alt="Collaborative Forcing architecture showing RankPulse routing, StateBridge cache handoff, and FuseStep execution."><figcaption>The method overview from the paper. <a href="assets/method.pdf">Open vector figure ↗</a></figcaption></figure>
+</div></section>
+<section class="wrap compare-callout"><div><div class="section-kicker">03 / SEE THE DIFFERENCE</div><h2>Same prompt.<br><em>Compare the videos.</em></h2><p>Explore complete development videos with synchronized playback, a shared timeline, and a focused Draft-versus-Ours view.</p><a class="button dark" href="demo.html">Open interactive demo <span aria-hidden="true">→</span></a></div><a href="demo.html" class="compare-preview"><img src="assets/demo-preview.webp" alt="Draft and Ours at the same timestamp in a car development example" loading="lazy"><span>Draft only <b>Ours</b></span></a></section>
+<section class="wrap gallery-section" id="gallery">
+  <div class="section-heading"><h2>Draft and Ours, frame by frame</h2><p>Selected development clips, aligned at the same frame index for each pair. Open any frame at full size or watch the complete videos.</p></div>
+  <div id="gallery-cases"></div>
+  <p id="gallery-status" role="status"></p>
+</section>
+<section class="wrap paper-section"><div class="section-kicker">04 / PAPER</div><div class="paper-grid"><h2>Read the<br><em>full story.</em></h2><div><p>The manuscript includes the method, original experiments, independent reruns, and supplementary analyses.</p><a class="text-link" href="paper.pdf">Download manuscript with supplementary material ↗</a><details class="abstract"><summary>Read the abstract</summary><p>Autoregressive video generation extends a video one chunk at a time, but running a large model for every chunk is costly. Collaborative Forcing is a training-free framework coordinating a smaller Draft model and a larger Target model. RankPulse uses relative drops in Draft feature effective rank to schedule future Target bursts. StateBridge reuses valid native KV and incorporates missing Target outputs. FuseStep combines missing-history prefill with the first resumed denoising step. Across three Draft backends, the paper reports a 1.84–2.21× video-ready speedup over matched pure-Target runs.</p></details></div></div></section>
+</main><footer class="wrap footer"><a class="brand" href="#">Collaborative Forcing<span> / 2026</span></a><a href="demo.html">Video demo ↗</a><span>Research project</span></footer>
+<script type="module" src="project.js"></script>
+</body></html>
