@@ -53,6 +53,8 @@ tabs.forEach((tab, index) => {
 
 const film = document.querySelector('#hero-video');
 const filmToggle = document.querySelector('#hero-toggle');
+const loopStart = Number(film.dataset.loopStart);
+const loopEnd = Number(film.dataset.loopEnd);
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const supportsVisibility = 'IntersectionObserver' in window;
 let filmVisible = !supportsVisibility;
@@ -66,6 +68,20 @@ function refreshFilm() {
   }
 }
 
+function updateCoverFrame() {
+  if (film.currentTime >= loopEnd) {
+    film.dataset.visible = 'false';
+    film.currentTime = loopStart;
+    return;
+  }
+  // Fade back to the poster (the first frame of the excerpt) before seeking.
+  film.dataset.visible = String(!film.seeking && film.currentTime >= loopStart && film.currentTime < loopEnd - 1);
+}
+
+film.addEventListener('loadedmetadata', () => { film.currentTime = loopStart; });
+for (const event of ['loadeddata', 'seeked', 'timeupdate']) {
+  film.addEventListener(event, updateCoverFrame);
+}
 for (const event of ['play', 'pause', 'ended']) {
   film.addEventListener(event, () => {
     filmToggle.dataset.playing = String(!film.paused);
@@ -73,6 +89,7 @@ for (const event of ['play', 'pause', 'ended']) {
   });
 }
 
+filmToggle.hidden = false;
 filmToggle.addEventListener('click', () => {
   filmRequested = film.paused;
   refreshFilm();

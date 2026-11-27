@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#0b1013">
   <title>Collaborative Forcing</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/self-forcing-050-ours-f240.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=20261127-method-figure">
+  <link rel="preload" href="assets/M4-ours-f24.webp" as="image">
+  <link rel="stylesheet" href="style.css?v=20261127-cover">
 </head>
-<body>
+<body class="project-home">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap nav">
@@ -27,35 +27,35 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="project-title">
-      <div class="hero-media">
-        <video id="hero-video" muted playsinline loop preload="none" poster="assets/self-forcing-050-ours-f240.webp" aria-hidden="true" tabindex="-1">
-          <source src="playback/self-forcing-050-ours.mp4" type="video/mp4">
+      <div class="hero-media" aria-hidden="true">
+        <video id="hero-video" muted playsinline preload="none" poster="assets/M4-ours-f24.webp" tabindex="-1"
+          data-loop-start="1" data-loop-end="8">
+          <source src="playback/M4-ours.mp4" type="video/mp4">
         </video>
       </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">Autoregressive video generation</p>
-          <h1 id="project-title">Collaborative<br><em>Forcing</em></h1>
-          <p class="hero-subtitle">eRank-guided burst scheduling for video generation</p>
-          <p class="lede">A small Draft model generates most of the video. A larger Target model takes over selected bursts, then Draft continues from the accepted history.</p>
+          <h1 id="project-title">Collaborative <em>Forcing</em></h1>
+          <p class="hero-subtitle">eRank-Guided Burst Scheduling for Autoregressive Video Generation</p>
           <div class="actions">
-            <a class="button button-primary" href="#teaser">Watch the teaser</a>
-            <a class="button button-quiet" href="#gallery">Explore comparisons</a>
+            <a class="button button-primary" href="#teaser">Watch teaser</a>
+            <a class="button button-quiet" href="paper.pdf">Read paper</a>
           </div>
         </div>
-        <div class="hero-credit">
-          <div>
-            <span class="hero-credit-title">Lightning over the Eiffel Tower</span>
-            <span>Ours · Self-Forcing · 30 s</span>
-          </div>
-          <button type="button" class="icon-button hero-toggle" id="hero-toggle" aria-label="Play background video">
+        <div class="hero-footer">
+          <a class="hero-credit" href="demo.html?case=M4">
+            <strong>Snowy canyon</strong>
+            <span>Rolling Forcing · Collaborative Forcing</span>
+          </a>
+          <a class="hero-explore" href="#overview">Explore the project</a>
+          <button type="button" class="icon-button hero-toggle" id="hero-toggle" aria-label="Play background video" hidden>
             <span class="play-glyph" aria-hidden="true"></span>
           </button>
         </div>
       </div>
     </section>
 
-    <div class="wrap opening-metrics" aria-label="Paper-reported evaluation at a glance">
+    <div class="wrap opening-metrics" id="overview" aria-label="Paper-reported evaluation at a glance">
       <div><strong>1.84–2.21<span>×</span></strong><p>Video-ready speedup over pure Target</p></div>
       <div><strong>3</strong><p>Draft backends evaluated</p></div>
       <div><strong>1 H200</strong><p>Per video in the main comparison</p></div>
@@ -174,7 +174,7 @@
   </main>
 
   <footer class="wrap footer"><a class="brand" href="./"><img src="assets/mark.svg" width="28" height="28" alt="">Collaborative Forcing</a><a href="demo.html">Video demo</a><a href="paper.pdf">Paper PDF</a></footer>
-  <script type="module" src="project.js?v=20261127"></script>
+  <script type="module" src="project.js?v=20261127-cover"></script>
   <script type="module" src="demo.js?v=20261127"></script>
 </body>
 </html>
