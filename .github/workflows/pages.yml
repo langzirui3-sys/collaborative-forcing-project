@@ -61,8 +61,8 @@ jobs:
       - name: Fetch and verify the paper PDF
         env:
           GH_TOKEN: ${{ github.token }}
-          PAPER_RELEASE: project-paper-equal-contribution-2026-11-27
-          PAPER_SHA256: c00fd3649623744a757915a720706cc431aec88677ba6823b97c0cc00fdcf255
+          PAPER_RELEASE: project-paper-arxiv-2026-11-27-9b368f7
+          PAPER_SHA256: c5f0dd8a229852a8097c29bb78ec1358570c36a84d1e80d74fa6cc38812f9468
         run: |
           gh release download "$PAPER_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern paper.pdf
           printf '%s  %s\n' "$PAPER_SHA256" paper.pdf | sha256sum --check -
