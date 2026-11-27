@@ -424,8 +424,8 @@ sup { font-size: .69em; margin-left: 1px; }
   .hero h1 { font-size: clamp(2.55rem, 13vw, 5rem); }
   .hero h1 em { display: block; }
   .hero-subtitle { max-width: 29ch; font-size: clamp(1.02rem, 4.3vw, 1.4rem); }
-  .hero .actions { gap: 8px; }
-  .hero .actions .button { min-width: 128px; min-height: 48px; padding-inline: 14px; font-size: .92rem; }
+  .hero .actions { gap: 6px; }
+  .hero .actions .button { min-width: 0; min-height: 48px; padding-inline: clamp(8px, 5vw - 8px, 16px); font-size: .92rem; }
   .hero-footer { grid-template-columns: minmax(0, 1fr) auto; }
   .hero-explore { display: none; }
   .opening-metrics { grid-template-columns: 1.22fr .8fr 1fr; }
