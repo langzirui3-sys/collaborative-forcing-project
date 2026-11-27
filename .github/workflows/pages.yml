@@ -18,6 +18,14 @@ on:
         description: SHA256 of project-teaser.tar.gz
         required: true
         type: string
+      figures_release:
+        description: Release tag containing the paper figures
+        required: true
+        type: string
+      figures_sha256:
+        description: SHA256 of project-figures.tar.gz
+        required: true
+        type: string
 
 concurrency:
   group: github-pages
@@ -58,6 +66,21 @@ jobs:
           tar -xzf project-teaser.tar.gz -C site -- media/project-teaser.mp4 assets/project-teaser.webp
           test -s site/media/project-teaser.mp4
           test -s site/assets/project-teaser.webp
+      - name: Fetch and verify the paper figures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIGURES_TAG: ${{ inputs.figures_release }}
+          FIGURES_SHA256: ${{ inputs.figures_sha256 }}
+        run: |
+          gh release download "$FIGURES_TAG" --repo "$GITHUB_REPOSITORY" --pattern project-figures.tar.gz
+          [[ "$FIGURES_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$FIGURES_SHA256" project-figures.tar.gz | sha256sum --check -
+          tar -xzf project-figures.tar.gz -C site -- \
+            assets/paper-figures/rank-quality.webp \
+            assets/paper-figures/statebridge-handoff.webp \
+            assets/paper-figures/four-method-comparison.webp
+          test -s site/assets/method.webp
+          test -s site/assets/method.pdf
       - name: Apply the reviewed page source
         run: |
           install -m 0644 index.html demo.html style.css project.js demo.js site/
