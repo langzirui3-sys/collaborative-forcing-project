@@ -61,7 +61,8 @@ jobs:
       - name: Apply the reviewed page source
         run: |
           install -m 0644 index.html demo.html style.css project.js demo.js site/
-          install -m 0644 assets/mark.svg assets/space-grotesk.woff2 assets/space-grotesk-OFL.txt site/assets/
+          install -m 0644 assets/mark.svg assets/space-grotesk.woff2 \
+            assets/space-grotesk-OFL.txt assets/paper-cover.webp site/assets/
           python3 - <<'PY'
           import hashlib
           import json
