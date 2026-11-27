@@ -51,47 +51,96 @@ tabs.forEach((tab, index) => {
   });
 });
 
+const scenes = [
+  { id: 'M4', title: 'Snowy canyon', model: 'Rolling Forcing', focus: 50, end: 7 },
+  { id: 'M6', title: 'Rabbit in a tulip garden', model: 'LongLive', focus: 60, end: 7 },
+  { id: 'self-forcing-050', title: 'Eiffel Tower at night', model: 'Self-Forcing', focus: 52, end: 4 },
+  { id: 'rolling-033', title: 'Running horses', model: 'Rolling Forcing', focus: 48, end: 7 },
+  { id: 'M5', title: 'Giraffe on the savanna', model: 'LongLive', focus: 54, end: 7 },
+];
+const firstSecond = 1;
 const film = document.querySelector('#hero-video');
+const poster = document.querySelector('#hero-poster');
+const credit = document.querySelector('#hero-credit');
 const filmToggle = document.querySelector('#hero-toggle');
-const loopStart = Number(film.dataset.loopStart);
-const loopEnd = Number(film.dataset.loopEnd);
+const nextScene = document.querySelector('#hero-next');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const supportsVisibility = 'IntersectionObserver' in window;
 let filmVisible = !supportsVisibility;
 let filmRequested = !motion.matches && !navigator.connection?.saveData;
+let sceneIndex = 0;
+let changingScene = false;
 
 function refreshFilm() {
-  if (filmRequested && filmVisible && !document.hidden) {
-    film.play().catch(() => {});
+  filmToggle.dataset.playing = String(filmRequested);
+  filmToggle.setAttribute('aria-label', filmRequested ? 'Pause background video' : 'Play background video');
+  if (filmRequested && filmVisible && !document.hidden && !changingScene) {
+    if (!film.hasAttribute('src')) film.src = 'playback/' + scenes[sceneIndex].id + '-ours.mp4';
+    film.play().catch(error => {
+      if (error.name === 'NotAllowedError') {
+        filmRequested = false;
+        refreshFilm();
+      }
+    });
   } else {
     film.pause();
   }
 }
 
-function updateCoverFrame() {
-  if (film.currentTime >= loopEnd) {
+async function advanceScene() {
+  if (changingScene) return;
+  changingScene = true;
+  nextScene.disabled = true;
+  const nextIndex = (sceneIndex + 1) % scenes.length;
+  const scene = scenes[nextIndex];
+  const nextPoster = new Image();
+  nextPoster.src = 'assets/' + scene.id + '-ours-f24.webp';
+  try {
+    // Reveal the next scene's first frame underneath the outgoing video.
+    await nextPoster.decode();
+    poster.src = nextPoster.src;
+    poster.style.objectPosition = scene.focus + '% center';
     film.dataset.visible = 'false';
-    film.currentTime = loopStart;
-    return;
+    await Promise.allSettled((film.getAnimations?.() ?? []).map(animation => animation.finished));
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+    film.style.objectPosition = poster.style.objectPosition;
+    sceneIndex = nextIndex;
+    credit.href = 'demo.html?case=' + scene.id;
+    credit.querySelector('strong').textContent = scene.title;
+    credit.querySelector('span').textContent = scene.model + ' · Collaborative Forcing';
+  } catch {
+    filmRequested = false;
+  } finally {
+    changingScene = false;
+    nextScene.disabled = false;
+    refreshFilm();
   }
-  // Fade back to the poster (the first frame of the excerpt) before seeking.
-  film.dataset.visible = String(!film.seeking && film.currentTime >= loopStart && film.currentTime < loopEnd - 1);
 }
 
-film.addEventListener('loadedmetadata', () => { film.currentTime = loopStart; });
+function updateCoverFrame() {
+  if (changingScene || film.seeking || film.currentTime < firstSecond || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  film.dataset.visible = 'true';
+  if (!film.paused && film.currentTime >= scenes[sceneIndex].end) void advanceScene();
+}
+
+film.addEventListener('loadedmetadata', () => { film.currentTime = firstSecond; });
 for (const event of ['loadeddata', 'seeked', 'timeupdate']) {
   film.addEventListener(event, updateCoverFrame);
 }
-for (const event of ['play', 'pause', 'ended']) {
-  film.addEventListener(event, () => {
-    filmToggle.dataset.playing = String(!film.paused);
-    filmToggle.setAttribute('aria-label', film.paused ? 'Play background video' : 'Pause background video');
-  });
-}
+film.addEventListener('error', () => {
+  film.dataset.visible = 'false';
+  filmRequested = false;
+  refreshFilm();
+});
 
 filmToggle.hidden = false;
+nextScene.hidden = false;
+nextScene.addEventListener('click', advanceScene);
 filmToggle.addEventListener('click', () => {
-  filmRequested = film.paused;
+  filmRequested = !filmRequested;
+  if (filmRequested && film.error) film.load();
   refreshFilm();
 });
 motion.addEventListener('change', event => {
@@ -105,7 +154,7 @@ if (supportsVisibility) {
     filmVisible = entry.isIntersecting;
     refreshFilm();
   }, { threshold: 0.18 });
-  observer.observe(film);
+  observer.observe(poster);
 } else {
   refreshFilm();
 }
