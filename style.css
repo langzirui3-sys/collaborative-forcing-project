@@ -405,6 +405,8 @@ select {
 .paper-abstract p { color: var(--muted); margin-top: 8px; max-width: 62ch; }
 .credits { align-self: end; }
 .author-line { color: var(--ink); font-size: 1rem; font-weight: 650; }
+.author-notes { color: var(--muted); margin-top: 6px; font-size: .875rem; }
+.hero .author-notes { color: #e5edf5; }
 .affiliations { color: var(--muted); margin-top: 8px; font-size: .88rem; line-height: 1.52; }
 sup { font-size: .69em; margin-left: 1px; }
 .footer { display: flex; align-items: center; gap: 18px 32px; border-top: 1px solid var(--line); padding-block: 26px 31px; }

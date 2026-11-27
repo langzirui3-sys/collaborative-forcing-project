@@ -58,6 +58,15 @@ jobs:
           tar -xzf project-teaser.tar.gz -C site -- media/project-teaser.mp4 assets/project-teaser.webp
           test -s site/media/project-teaser.mp4
           test -s site/assets/project-teaser.webp
+      - name: Fetch and verify the paper PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAPER_RELEASE: project-paper-equal-contribution-2026-11-27
+          PAPER_SHA256: c00fd3649623744a757915a720706cc431aec88677ba6823b97c0cc00fdcf255
+        run: |
+          gh release download "$PAPER_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern paper.pdf
+          printf '%s  %s\n' "$PAPER_SHA256" paper.pdf | sha256sum --check -
+          install -m 0644 paper.pdf site/paper.pdf
       - name: Apply the reviewed page source
         run: |
           install -m 0644 index.html demo.html style.css project.js demo.js site/
