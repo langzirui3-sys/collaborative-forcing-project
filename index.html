@@ -8,7 +8,7 @@
   <title>Collaborative Forcing</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/self-forcing-050-ours-f240.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=20261127-figures">
+  <link rel="stylesheet" href="style.css?v=20261127-method-figure">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +20,6 @@
         <a href="#gallery">Comparisons</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
-        <a href="#figures">Figures</a>
       </nav>
       <a class="button button-quiet nav-paper" href="paper.pdf">Read the paper</a>
     </div>
@@ -120,7 +119,14 @@
             <p class="component-detail" id="component-detail">The routing readout uses layer-15 features on the first denoising step.</p>
           </article>
         </div>
-        <a class="text-link architecture-link" href="#architecture-figure">View the architecture figure</a>
+        <figure class="method-figure" id="figures">
+          <img src="assets/method.webp" width="2400" height="1545" loading="lazy" decoding="async"
+            alt="A library video example and diagrams of RankPulse routing, StateBridge cache handoff, and FuseStep resumption on one GPU">
+          <figcaption>
+            <h3>Collaborative Forcing on one GPU</h3>
+            <a class="text-link" href="assets/method.pdf" target="_blank" rel="noopener" aria-label="Open the architecture figure as a PDF">Vector PDF</a>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -146,54 +152,6 @@
         </div>
       </div>
       <p class="result-note">The speedup range above is from the original main experiment. A separate 384-pair, 15-second LongLive rerun reports a 1.79× speedup and a 2.79-point gap to Target.</p>
-    </section>
-
-    <section class="wrap section figure-section" id="figures" aria-labelledby="figures-title">
-      <div class="section-heading">
-        <h2 id="figures-title">Paper <em>figures.</em></h2>
-      </div>
-      <div class="paper-figures">
-        <figure class="paper-figure paper-figure-wide" id="architecture-figure">
-          <div class="paper-figure-art">
-            <img src="assets/method.webp" width="2400" height="1545" loading="lazy" decoding="async"
-              alt="A library video example and diagrams of RankPulse routing, StateBridge cache handoff, and FuseStep resumption on one GPU">
-          </div>
-          <figcaption>
-            <div><h3>Collaborative Forcing on one GPU</h3><p>A generated video alongside the three components that schedule a Target burst and resume Draft.</p></div>
-            <a class="text-link" href="assets/method.pdf" target="_blank" rel="noopener" aria-label="Open the architecture figure as a PDF">Vector PDF</a>
-          </figcaption>
-        </figure>
-        <figure class="paper-figure">
-          <div class="paper-figure-art">
-            <img src="assets/paper-figures/rank-quality.webp" width="1600" height="863" loading="lazy" decoding="async"
-              alt="Plots of mean eRank and MUSIQ-SPAQ over video blocks, with block-mean correlations and bootstrap intervals for two models">
-          </div>
-          <figcaption>
-            <div><h3>eRank and image quality</h3><p>Mean eRank and MUSIQ-SPAQ over generation, with prompt-bootstrap intervals for block-mean correlations.</p></div>
-            <a class="text-link" href="assets/paper-figures/rank-quality.webp" target="_blank" rel="noopener" aria-label="Open the eRank and image quality figure at full size">Full size</a>
-          </figcaption>
-        </figure>
-        <figure class="paper-figure">
-          <div class="paper-figure-art">
-            <img src="assets/paper-figures/statebridge-handoff.webp" width="1600" height="731" loading="lazy" decoding="async"
-              alt="Crosswalk and dog-trot examples showing a shared last Target frame beside the first resumed Draft frame for each cache history">
-          </div>
-          <figcaption>
-            <div><h3>Target-to-Draft handoff</h3><p>Two scenes compare the first resumed Draft frame after the same Target frame and with matched resumption noise.</p></div>
-            <a class="text-link" href="assets/paper-figures/statebridge-handoff.webp" target="_blank" rel="noopener" aria-label="Open the Target-to-Draft handoff figure at full size">Full size</a>
-          </figcaption>
-        </figure>
-        <figure class="paper-figure paper-figure-wide">
-          <div class="paper-figure-art">
-            <img src="assets/paper-figures/four-method-comparison.webp" width="2400" height="2140" loading="lazy" decoding="async"
-              alt="Six 30- or 60-second examples comparing Draft, Target, SDVG, and Ours across Self-Forcing, Rolling Forcing, and LongLive">
-          </div>
-          <figcaption>
-            <div><h3>Four methods across three Draft backends</h3><p>Draft, Target, SDVG, and Ours share the prompt, seed, and frame times within each example.</p></div>
-            <a class="text-link" href="assets/paper-figures/four-method-comparison.webp" target="_blank" rel="noopener" aria-label="Open the four-method comparison figure at full size">Full size</a>
-          </figcaption>
-        </figure>
-      </div>
     </section>
 
     <section class="wrap section paper-section" id="paper" aria-labelledby="paper-title">
